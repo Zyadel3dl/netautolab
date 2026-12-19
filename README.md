@@ -77,6 +77,15 @@ tests/test_live.py      behavioural checks against the running lab (--live)
 
    Repeat with the matching hostname and `192.168.33.12` / `.13`.
 
+### Old IOS images and modern SSH
+
+IOSv only offers SHA-1 key exchange, CBC ciphers and `hmac-sha1` MACs. Paramiko 5 removed SHA-1
+completely, so a plain `pip install netmiko` produces a connection that fails with
+`Incompatible ssh peer (no acceptable kex algorithm)`. That is why `requirements.txt` pins
+`netmiko[par4]`, which keeps Paramiko on the 4.x line, and why `netauto/deploy.py` calls
+`_enable_legacy_ssh()` before its first connection: those algorithms are still known to Paramiko
+4, they are just no longer preferred.
+
 3. **Render and inspect** the generated configuration before touching a device:
 
    ```bash
