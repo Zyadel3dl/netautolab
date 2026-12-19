@@ -1,0 +1,8 @@
+{% include 'base.j2' %}
+{% if d.role == 'access' %}
+{% include 'vlans.j2' %}
+{% endif %}
+{% include 'interfaces.j2' %}
+{% include 'routing.j2' %}
+{% include 'acls.j2' %}
+end

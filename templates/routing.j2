@@ -1,0 +1,17 @@
+{% if d.get('static_routes') %}
+{% for r in d.static_routes %}
+ip route {{ r.prefix | ipaddr }} {{ r.next_hop }}
+{% endfor %}
+!
+{% endif %}
+{% if d.get('ospf') %}
+router ospf {{ d.ospf.process }}
+ router-id {{ d.router_id }}
+{% for n in d.ospf.networks %}
+ network {{ n | netaddr }} {{ n | wildcard }} area 0
+{% endfor %}
+{% if d.ospf.get('default_originate') %}
+ default-information originate
+{% endif %}
+!
+{% endif %}

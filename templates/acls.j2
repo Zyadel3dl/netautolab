@@ -1,0 +1,9 @@
+{% if d.get('acls') %}
+{% for acl in d.acls %}
+ip access-list extended {{ acl.name }}
+{% for r in acl.rules %}
+ {{ r.action }} {{ 'ip' if r.proto == 'ip' else r.proto }} {{ r.src | acladdr }} {{ r.dst | acladdr }}{{ ' log' if r.get('log') else '' }}
+{% endfor %}
+!
+{% endfor %}
+{% endif %}

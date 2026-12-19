@@ -1,0 +1,48 @@
+{% for i in d.interfaces %}
+interface {{ i.name }}
+ description {{ i.description }}
+ no shutdown
+{% if i.get('access_vlan') %}
+ switchport mode access
+ switchport access vlan {{ i.access_vlan }}
+ spanning-tree portfast
+{% elif i.get('trunk') %}
+{% if d.role == 'access' %}
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+{% if i.get('allowed_vlans') %}
+ switchport trunk allowed vlan {{ i.allowed_vlans | join(',') }}
+{% endif %}
+{% else %}
+ no ip address
+{% endif %}
+{% elif i.get('ipv4') %}
+{% if d.role == 'access' %}
+ no switchport
+{% endif %}
+ ip address {{ i.ipv4 | ipaddr }}
+{% endif %}
+{% for a in aclm.get(i.name, []) %}
+ ip access-group {{ a[0] }} {{ a[1] }}
+{% endfor %}
+!
+{% endfor %}
+{% for i in d.interfaces if i.get('subif') %}
+{% for v in vlans %}
+interface {{ i.name }}.{{ v.id }}
+ description {{ v.name }} gateway
+ encapsulation dot1Q {{ v.id }}
+ ip address {{ v.gateway }} {{ v.subnet | netmask }}
+{% for a in aclm.get(i.name ~ '.' ~ v.id, []) %}
+ ip access-group {{ a[0] }} {{ a[1] }}
+{% endfor %}
+!
+{% endfor %}
+{% endfor %}
+{% if d.get('management_vlan') %}
+interface Vlan{{ d.management_vlan }}
+ description management
+ ip address {{ d.mgmt | ipaddr }}
+ no shutdown
+!
+{% endif %}

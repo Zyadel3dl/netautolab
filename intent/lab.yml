@@ -1,0 +1,77 @@
+# Single source of truth for the whole lab.
+# Every device config in build/ is generated from this file.
+
+lab:
+  domain: netautolab.local
+  admin_user: netadmin
+  admin_secret: NetAuto2026!
+  ssh_modulus: 2048
+
+vlans:
+  - {id: 10, name: USERS,   subnet: 192.168.10.0/24, gateway: 192.168.10.1}
+  - {id: 30, name: SERVERS, subnet: 192.168.30.0/24, gateway: 192.168.30.1}
+
+devices:
+
+  R1:
+    hostname: R1
+    platform: cisco_ios
+    role: core
+    mgmt: 192.168.33.11/24
+    router_id: 10.0.0.1
+    interfaces:
+      - name: GigabitEthernet0/0
+        description: to-R2
+        ipv4: 10.0.0.1/30
+      - name: GigabitEthernet0/1
+        description: to-SW1-trunk
+        trunk: true
+        subif: true
+    ospf:
+      process: 1
+      networks: [10.0.0.0/30, 192.168.10.0/24, 192.168.30.0/24]
+    acls:
+      - name: USERS_OUT
+        apply: {interface: GigabitEthernet0/1.10, direction: in}
+        rules:
+          - {action: deny,  proto: ip, src: 192.168.10.0/24, dst: 192.168.30.0/24, log: true}
+          - {action: permit, proto: ip, src: any, dst: any}
+
+  R2:
+    hostname: R2
+    platform: cisco_ios
+    role: edge
+    mgmt: 192.168.33.12/24
+    router_id: 10.0.0.2
+    interfaces:
+      - name: GigabitEthernet0/0
+        description: to-R1
+        ipv4: 10.0.0.2/30
+      - name: GigabitEthernet0/1
+        description: to-FGT1
+        ipv4: 172.16.0.1/30
+    static_routes:
+      - {prefix: 0.0.0.0/0, next_hop: 172.16.0.2}
+    ospf:
+      process: 1
+      networks: [10.0.0.0/30]
+      default_originate: true
+
+  SW1:
+    hostname: SW1
+    platform: cisco_ios
+    role: access
+    mgmt: 192.168.33.13/24
+    interfaces:
+      - name: GigabitEthernet0/1
+        description: to-R1-trunk
+        trunk: true
+        allowed_vlans: [10, 30]
+      - name: GigabitEthernet0/2
+        description: PC1
+        access_vlan: 10
+      - name: GigabitEthernet0/3
+        description: PC2
+        access_vlan: 30
+    stp:
+      mode: rapid-pvst

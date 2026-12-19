@@ -1,0 +1,5 @@
+{% for v in vlans %}
+vlan {{ v.id }}
+ name {{ v.name }}
+!
+{% endfor %}
