@@ -135,9 +135,48 @@ the same as a network that *enforces* it.
 
 ## Firewall note
 
-FGT1 is configured by hand in this version. For the internet test to pass it needs a policy
-allowing `192.168.10.0/24` and `192.168.30.0/24` out of `port1`, NAT enabled on `port2`, and a
-return route for `192.168.0.0/16` pointing at `172.16.0.1`.
+FGT1 is configured by hand in this version. These are the commands verified against FortiOS 7.0
+in GNS3. Note that `port1` ships as `mode dhcp`, so a `set ip` on it is silently ignored until
+the mode is changed to static:
+
+```
+config system interface
+    edit "port1"
+        set mode static
+        set ip 172.16.0.2 255.255.255.252
+        set allowaccess ping ssh
+    next
+    edit "port2"
+        set ip 203.0.113.254 255.255.255.0
+        set allowaccess ping
+    next
+end
+
+config router static
+    edit 1
+        set dst 192.168.0.0 255.255.0.0
+        set gateway 172.16.0.1
+        set device "port1"
+    next
+end
+
+config firewall policy
+    edit 1
+        set name "lan-to-inet"
+        set srcintf "port1"
+        set dstintf "port2"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action accept
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+end
+```
+
+`PC-INET` then takes `ip 203.0.113.1/24 203.0.113.254` in its VPCS console, which gives the
+outside world an address and a way back through the firewall.
 
 ## Roadmap
 
