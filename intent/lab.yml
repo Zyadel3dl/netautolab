@@ -4,7 +4,7 @@
 lab:
   domain: netautolab.local
   admin_user: netadmin
-  admin_secret: NetAuto2026!
+  admin_secret: CHANGE_ME
   ssh_modulus: 2048
 
 vlans:
