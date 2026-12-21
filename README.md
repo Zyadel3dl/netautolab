@@ -62,7 +62,7 @@ tests/test_live.py      behavioural checks against the running lab (--live)
    ```
    conf t
    hostname R1
-   username netadmin privilege 15 secret NetAuto2026!
+   username netadmin privilege 15 secret CHANGE_ME
    crypto key generate rsa modulus 1024
    ip ssh version 2
    line vty 0 4
